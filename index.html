@@ -219,10 +219,10 @@ body{font-size:20px;line-height:1.5} .hero{min-height:0;grid-template-columns:1.
 <g fill="#63f4fb" id="cnElect"><circle cx="54" cy="23" r="7"/><circle cx="160" cy="97" r="7"/><circle cx="266" cy="23" r="7"/></g></svg>
 <div>🟡 Núcleo　🔵 Electrón</div><button type="button" id="cnEnergy" class="btn primary">Dar energía al gas</button><div id="cnState" role="status">Gas · Cada electrón está cerca de su núcleo.</div></div>
 <h3>2. Investiga y responde</h3><p>Toca una respuesta en cada reto. Si te equivocas, lee la pista y vuelve a probar.</p><div id="cnQuiz"></div>
-<div class="pl-panel" id="cnScore" role="status"></div>
-<h3>3. Dibuja las luces del cielo</h3>
+<h3>3. Sopa de letras del plasma</h3><p>Busca de izquierda a derecha → o de arriba hacia abajo ↓. Toca la primera letra y luego la última. Para cambiar el inicio, toca la misma casilla otra vez.</p><p id="cnWords"></p><div id="cnGrid" aria-label="Sopa de letras de ocho filas y ocho columnas"></div><p id="cnHint" role="status"></p><style>#cnGrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;max-width:440px;gap:2px}#cnGrid button{margin:0;padding:0;aspect-ratio:1;min-height:0;font:bold clamp(16px,4vw,24px) Arial;background:#f7f5ff;border:1px solid #68608c;border-radius:5px;color:#231948}#cnGrid button.found{background:#c6f1dc}#cnGrid button[aria-pressed=true]{background:#ffdd86;outline:2px solid #4e317c;z-index:1}</style><div class="pl-panel" id="cnScore" role="status"></div>
+<h3>4. Dibuja las luces del cielo</h3>
 <p>Cerca de los polos, partículas con mucha energía chocan con los gases del aire y hacen que brillen. Esas luces de colores se llaman <strong>auroras</strong>. Imagina cintas verdes y rosadas en un cielo oscuro. ¿Qué colores usarías tú?</p>
-<a class="btn primary" href="Ficha-Plasma.pdf" download>Descargar ficha para imprimir</a> <a href="Ficha-Plasma.pdf" target="_blank" rel="noopener">Ver ficha</a>
+<h3>Ficha de trabajo · El plasma</h3><img src="Ficha-Plasma.png" class="pl-poster" loading="lazy" style="display:block;width:100%;max-width:680px;height:auto;margin:1em auto" alt="Ficha ilustrada con cuatro actividades sobre el plasma, el átomo y las auroras."><a class="btn primary" href="Ficha-Plasma.png" download="Ficha-Plasma.png">Descargar ficha en PNG para imprimir</a> <a href="Ficha-Plasma.png" target="_blank" rel="noopener">Ver ficha en tamaño completo</a>
 </div>
 <script>
 (()=>{
@@ -241,7 +241,12 @@ function render(){
 const who=name.textContent.trim(),key='cn9-plasma-'+who;let done=[];
 try{done=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
 box.replaceChildren();
-function score(){el('cnScore').textContent=done.length===qs.length?'🏆 ¡Felicitaciones, '+who+'! Ciencias Naturales · 9 de diciembre de 2026 · 6 de 6 retos completados. ¡Ya puedes tomar una captura!':'⭐ Ciencias Naturales · '+done.length+' de 6 retos completados'}
+const words=["PLASMA", "\u00c1TOMO", "N\u00daCLEO", "ELECTR\u00d3N", "SOL", "AURORA"],rows=["SPLASMAE", "LONTTAOL", "N\u00c1TOMOEE", "\u00daSLMOELC", "CASOLRTT", "LSRTTIAR", "EAURORA\u00d3", "OMTELMRN"],slots=[[0, 1, 0, 1], [2, 1, 0, 1], [2, 0, 1, 0], [0, 7, 1, 0], [4, 2, 0, 1], [6, 1, 0, 1]],store=key+'-sopa',grid=el('cnGrid'),hint=el('cnHint');let found=[],start=null;
+try{found=JSON.parse(localStorage.getItem(store)||'[]').filter(w=>words.includes(w))}catch{}
+grid.replaceChildren();hint.textContent='';
+function score(){let progress=done.length+' de 6 retos y '+found.length+' de 6 palabras';el('cnScore').textContent=done.length===6&&found.length===6?'🏆 ¡Felicitaciones, '+who+'! Ciencias Naturales · 9 de diciembre de 2026 · '+progress+'. ¡Ya puedes tomar una captura!':'⭐ Ciencias Naturales · '+progress}
+function paint(){el('cnWords').textContent=words.map(w=>(found.includes(w)?'✓ ':'')+w).join(' · ');Array.from(grid.children).forEach((cell,i)=>{cell.setAttribute('aria-pressed',String(i===start));cell.classList.toggle('found',words.some((w,k)=>{let [r,c,dr,dc]=slots[k];return found.includes(w)&&Array.from(w).some((_,j)=>(r+j*dr)*8+c+j*dc===i)}))});score()}
+rows.join('').split('').forEach((ch,i)=>{let cell=document.createElement('button');cell.type='button';cell.textContent=ch;cell.setAttribute('aria-label',ch+', fila '+(1+(i>>3))+', columna '+(1+i%8));grid.append(cell);cell.onclick=()=>{if(start===null){start=i;hint.textContent='Ahora toca la última letra.'}else{let k=slots.findIndex(([r,c,dr,dc],j)=>start===8*r+c&&i===start+(words[j].length-1)*(8*dr+dc));if(start===i)hint.textContent='Elige otra letra para comenzar.';else if(k<0)hint.textContent='Revisa las letras de la palabra e inténtalo otra vez.';else if(found.includes(words[k]))hint.textContent='Ya encontraste esa palabra. Busca otra.';else{found.push(words[k]);hint.textContent='¡Encontraste '+words[k]+'!';try{localStorage.setItem(store,JSON.stringify(found))}catch{}}start=null}paint()}});paint();
 qs.forEach(([q,answers,right,hint],i)=>{
 const row=document.createElement('div'),out=document.createElement('output');row.className='q9';row.innerHTML='<strong>'+(i+1)+'. '+q+'</strong><br>';box.append(row);
 answers.forEach((a,j)=>{const b=document.createElement('button');b.type='button';b.textContent=a;row.append(b);
