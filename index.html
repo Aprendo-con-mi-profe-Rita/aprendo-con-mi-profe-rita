@@ -202,7 +202,58 @@ body{font-size:20px;line-height:1.5} .hero{min-height:0;grid-template-columns:1.
   <img class="pl-poster" loading="lazy" src="Ficha_Tradiciones.webp" alt="Ficha imprimible: relaciona las regiones, completa las oraciones, colorea el trompo y dibuja una tradición familiar.">
   <p><a class="btn secondary" href="Ficha_Tradiciones.webp" download>Descargar ficha de Estudios Sociales</a></p>
 </details>
-  <details class="card lesson" id="naturales-dic-09"><summary><strong>Ciencias Naturales</strong></summary><p>Actividades por publicar.</p></details>
+  <details class="card lesson" id="naturales-dic-09"><summary style="color:#126456;font-size:1.2em;cursor:pointer"><strong>Ciencias Naturales · El plasma</strong></summary>
+<style>
+#cn9{color:#173753;line-height:1.5}#cn9 .sky9{background:linear-gradient(125deg,#112452,#48317b);color:white;text-align:center;padding:20px;border-radius:22px}#cn9 .sky9 b{font-size:1.35em;color:#ffe590;display:block}#cn9 .q9{background:#effaf7;padding:15px;border-radius:16px;margin:14px 0}#cn9 button{margin:5px;min-height:46px}#cn9 .q9 button{background:white;color:#174660;border:2px solid #56a9a1;border-radius:14px;padding:9px 14px;font:bold 1em Arial;cursor:pointer}#cn9 .q9 .ok9{background:#14684e;color:white;opacity:1}#cn9 output{display:block;font-weight:bold}#cn9 .q9 button:disabled:not(.ok9){opacity:.55}#cn9 a{white-space:normal}
+</style>
+<div id="cn9">
+<div class="sky9"><span style="font-size:2em">☀️　 ✨　 ⚡</span><b>El plasma, el cuarto estado de la materia</b>¿Qué tienen en común el Sol, las demás estrellas y un relámpago?</div>
+<p class="narrate">El hielo es sólido. El agua que bebemos es líquida. El aire es una mezcla de gases. ¿Sabías que hay otro estado de la materia? ¡Se llama plasma! El Sol y las demás estrellas están hechos principalmente de plasma. También hay plasma en un relámpago y dentro de un tubo de neón encendido.</p>
+<button class="btn audio" type="button" onclick="read(this)">🔊 Escuchar la clase</button><p id="voz-cn9" role="status"></p>
+<h3>1. Mira lo que pasa dentro de un gas</h3>
+<p class="narrate">Un átomo es una parte diminuta de la materia. En el centro tiene un núcleo. A su alrededor hay electrones. Cuando un gas recibe mucha energía, algunos electrones se separan de sus átomos. Así se puede formar el plasma.</p>
+<button type="button" class="btn audio" onclick="read(this)">🔊 Escuchar sobre el átomo</button>
+<div class="sky9"><svg viewBox="0 0 320 122" style="max-width:480px;width:100%" role="img" aria-label="Modelo sencillo de tres átomos. Los puntos amarillos son núcleos y los celestes son electrones.">
+<g fill="none" stroke="#b8cafa" stroke-dasharray="3 4"><circle cx="54" cy="60" r="37"/><circle cx="160" cy="60" r="37"/><circle cx="266" cy="60" r="37"/></g>
+<g fill="#ffcc54"><circle cx="54" cy="60" r="12"/><circle cx="160" cy="60" r="12"/><circle cx="266" cy="60" r="12"/></g>
+<g fill="#63f4fb" id="cnElect"><circle cx="54" cy="23" r="7"/><circle cx="160" cy="97" r="7"/><circle cx="266" cy="23" r="7"/></g></svg>
+<div>🟡 Núcleo　🔵 Electrón</div><button type="button" id="cnEnergy" class="btn primary">Dar energía al gas</button><div id="cnState" role="status">Gas · Cada electrón está cerca de su núcleo.</div></div>
+<h3>2. Investiga y responde</h3><p>Toca una respuesta en cada reto. Si te equivocas, lee la pista y vuelve a probar.</p><div id="cnQuiz"></div>
+<div class="pl-panel" id="cnScore" role="status"></div>
+<h3>3. Dibuja las luces del cielo</h3>
+<p>Cerca de los polos, partículas con mucha energía chocan con los gases del aire y hacen que brillen. Esas luces de colores se llaman <strong>auroras</strong>. Imagina cintas verdes y rosadas en un cielo oscuro. ¿Qué colores usarías tú?</p>
+<a class="btn primary" href="Ficha-Plasma.pdf" download>Descargar ficha para imprimir</a> <a href="Ficha-Plasma.pdf" target="_blank" rel="noopener">Ver ficha</a>
+</div>
+<script>
+(()=>{
+const el=id=>document.getElementById(id),energy=el('cnEnergy'),elect=el('cnElect').children;
+let active=false;
+energy.onclick=()=>{active=!active;elect[0].setAttribute('cx',active?105:54);elect[1].setAttribute('cx',active?213:160);energy.textContent=active?'Volver al gas':'Dar energía al gas';el('cnState').textContent=active?'Plasma · ¡Dos electrones se han separado y se mueven libremente!':'Gas · Cada electrón está cerca de su núcleo.'};
+const qs=[
+['El plasma y un gas común son iguales.',['Verdadero','Falso'],1,'Fíjate en los electrones libres del plasma.'],
+['Hay mucho plasma en el universo.',['Verdadero','Falso'],0,'Piensa en todas las estrellas del cielo.'],
+['¿Dónde hay plasma en la ciudad?',['En una banca','En un tubo de neón encendido','En una fuente de agua'],1,'Busca el tubo que brilla cuando se enciende.'],
+['¿Qué puede separarse del átomo al formarse el plasma?',['El núcleo','El átomo entero','Un electrón'],2,'Observa los puntos celestes del modelo.'],
+['¿De qué está hecho principalmente el Sol?',['Plasma','Hielo','Agua líquida'],0,'El Sol es una estrella. Recuerda el cuarto estado.'],
+['¿Qué parte está en el centro del átomo?',['El electrón','El núcleo'],1,'Mira el punto amarillo del dibujo.']];
+const name=el('clases-2026-12-09').querySelector('[data-nombre-activo]'),box=el('cnQuiz');
+function render(){
+const who=name.textContent.trim(),key='cn9-plasma-'+who;let done=[];
+try{done=JSON.parse(localStorage.getItem(key)||'[]')}catch{}
+box.replaceChildren();
+function score(){el('cnScore').textContent=done.length===qs.length?'🏆 ¡Felicitaciones, '+who+'! Ciencias Naturales · 9 de diciembre de 2026 · 6 de 6 retos completados. ¡Ya puedes tomar una captura!':'⭐ Ciencias Naturales · '+done.length+' de 6 retos completados'}
+qs.forEach(([q,answers,right,hint],i)=>{
+const row=document.createElement('div'),out=document.createElement('output');row.className='q9';row.innerHTML='<strong>'+(i+1)+'. '+q+'</strong><br>';box.append(row);
+answers.forEach((a,j)=>{const b=document.createElement('button');b.type='button';b.textContent=a;row.append(b);
+function ok(){b.className='ok9';out.textContent='✓ ¡Muy bien! '+hint;row.querySelectorAll('button').forEach(x=>x.disabled=true)}
+b.onclick=()=>{if(j!==right){out.textContent='Inténtalo otra vez. '+hint;return}ok();done.push(i);try{localStorage.setItem(key,JSON.stringify(done))}catch{}score()};
+if(done.includes(i)){b.disabled=true;if(j===right)ok()}
+});row.append(out)
+});score()}
+new MutationObserver(render).observe(name,{childList:true,subtree:true,characterData:true});render()
+})();
+</script></details>
+
 </section>
 <section id="clases-27" aria-labelledby="titulo-27" hidden>
   <div class="card lesson perfil-fecha">
@@ -606,7 +657,7 @@ function narrationVoice() {
 }
 
 function speakClass(text, button) {
-  const status = button.closest('#sociales-dic-09') ? $('voz-sociales-dic-09') : button.closest('#matematica-27') ? $('voiceStatusMat27') : button.closest('#clases-27') ? $('voiceStatus27') : button.closest('#clases-26') ? $('voiceStatus26') : $('voiceStatus');
+  const status = button.closest('#cn9') ? $('voz-cn9') : button.closest('#sociales-dic-09') ? $('voz-sociales-dic-09') : button.closest('#matematica-27') ? $('voiceStatusMat27') : button.closest('#clases-27') ? $('voiceStatus27') : button.closest('#clases-26') ? $('voiceStatus26') : $('voiceStatus');
   if (!synth) {
     status.textContent = 'Este navegador no admite la lectura en voz alta.';
     return;
