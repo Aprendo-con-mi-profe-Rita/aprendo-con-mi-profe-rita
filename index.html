@@ -174,7 +174,53 @@ body{font-size:20px;line-height:1.5} .hero{min-height:0;grid-template-columns:1.
     <h2 id="titulo-dic-09" tabindex="-1">Miércoles 9 de diciembre de 2026</h2>
     <p>Escoge una asignatura.</p>
   </header>
-  <details class="card lesson" id="matematica-dic-09"><summary><strong>Matemáticas</strong></summary><p>Actividades por publicar.</p></details>
+  <details class="card lesson" id="matematica-dic-09">
+<summary><strong>Matemáticas · Números naturales hasta el 99</strong></summary>
+<style>
+#matematica-dic-09 summary{cursor:pointer;color:#175773;font-size:1.2em}
+#m99{color:#173b50;line-height:1.45}#m99 section{border-radius:18px;background:#f1f8fa;padding:clamp(10px,3vw,24px);margin:16px 0}#m99 h3{color:#135775}
+#m99 button,#m99 select{min-height:44px;font:inherit;margin:3px}#m99 select{max-width:100%}#m99 .models{display:flex;flex-wrap:wrap;gap:16px;align-items:end}
+#m99 .blocks{display:flex;gap:3px;flex-wrap:wrap;align-items:end;min-height:96px}#m99 .rod{width:10px;height:90px;background:repeating-linear-gradient(to top,#d36131 0 8px,#fff 8px 9px);border:1px solid #98431e;box-sizing:content-box}
+#m99 .ones{display:grid;grid-template-columns:repeat(3,10px);gap:2px}#m99 .unit{width:10px;height:9px;background:#2476ab}
+#m99 .abacus{display:flex;gap:10px;text-align:center}#m99 .pole{width:38px;height:95px;display:flex;flex-direction:column-reverse;align-items:center;background:linear-gradient(90deg,transparent 45%,#71563e 45% 55%,transparent 55%);border-bottom:5px solid #71563e}#m99 .bead{border-radius:50%;height:9px;width:26px;background:#d36131;border:1px solid white;box-sizing:border-box}#m99 .blue{background:#2476ab}
+#m99 .answer{display:block;padding:7px 0}#m99 output{display:block;font-weight:bold}#m99 button:focus-visible,#m99 select:focus-visible{outline:3px solid #5c2d84}
+</style>
+<div id="m99"><p class="narrate">Diez unidades forman una decena. Imagina tres bolsitas con diez semillas en cada una y cinco semillas sueltas. Son treinta y cinco semillas. Escribimos 35. El 3 indica las decenas y el 5 indica las unidades.</p>
+<button class="btn audio" type="button" onclick="read(this)">🔊 Escuchar la explicación</button><p id="voz-m99" role="status"></p>
+<section><h3>Construye un número</h3><p>Cada barra vale 10 y cada cuadrito vale 1. En el ábaco, una cuenta en D vale 10 y una cuenta en U vale 1. Cambia las cantidades y observa las dos representaciones.</p>
+<label>Decenas (D) <select id="m99d"></select></label> <label>Unidades (U) <select id="m99u"></select></label>
+<div class="models"><div><b>Bloques de diez</b><div class="blocks" id="m99blocks" aria-hidden="true"></div></div><div><b>Ábaco</b><div class="abacus" aria-hidden="true"><div><div class="pole" id="m99pd"></div>D</div><div><div class="pole" id="m99pu"></div>U</div></div></div></div>
+<output id="m99model" aria-live="polite"></output>
+<p>Primer desafío: forma <strong>64</strong>. Después, forma <strong>87</strong>. Pulsa el botón cada vez que tengas uno.</p><button class="btn primary" type="button" id="m99check">Comprobar mi número</button><output id="m99feedback" role="status"></output></section>
+<section><h3>Encuentra las cantidades iguales</h3><p>Lee cada tarjeta y elige el número que representa.</p><div id="m99pairs"></div></section>
+<section><h3>El tren de las decenas</h3><p>El tren cuenta de uno en uno. ¿Qué número va en el vagón vacío?</p><div id="m99train"></div></section><p class="pl-panel" id="m99score" role="status"></p></div>
+<script>
+(()=>{
+const get=id=>document.getElementById(id),root=get('m99'),d=get('m99d'),u=get('m99u');
+const small='cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete dieciocho diecinueve veinte veintiuno veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve'.split(' ');
+const tens=['','','','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'];
+function words(n){return n<30?small[n]:tens[Math.floor(n/10)]+(n%10?' y '+small[n%10]:'')}
+for(const input of [d,u])for(let i=0;i<=9;i++)input.add(new Option(String(i),String(i)));
+function tiles(count,cls){return ('<span class="'+cls+'"></span>').repeat(count)}
+function model(){const a=Number(d.value),b=Number(u.value),n=10*a+b;get('m99blocks').innerHTML=tiles(a,'rod')+'<div class="ones">'+tiles(b,'unit')+'</div>';get('m99pd').innerHTML=tiles(a,'bead');get('m99pu').innerHTML=tiles(b,'bead blue');get('m99model').textContent=a+' D + '+b+' U → '+(10*a)+' + '+b+' = '+n+' · '+words(n)}
+const name=root.closest('#clases-2026-12-09').querySelector('[data-nombre-activo]');let solved=new Set(),key='';
+function report(){get('m99score').textContent=(solved.size===8?'🏆 ¡Felicitaciones, '+name.textContent+'! Completaste Matemáticas. Puedes tomar una captura. ':'')+'Matemáticas · 9 de diciembre de 2026 · '+solved.size+' de 8 retos.'}
+function save(id){solved.add(id);try{localStorage.setItem(key,JSON.stringify([...solved]))}catch{}report()}
+function target(){return !solved.has('64')?'64':!solved.has('87')?'87':''}
+function prompt(){get('m99feedback').textContent=target()?'Tu reto es formar '+target()+'.':'✓ Construiste 64 y 87. Puedes seguir explorando.'}
+d.onchange=u.onchange=()=>{model();prompt()};
+get('m99check').onclick=()=>{const wanted=target();if(!wanted)return prompt();if(10*Number(d.value)+Number(u.value)===Number(wanted)){save(wanted);prompt();get('m99feedback').prepend('¡Formaste '+wanted+'! ')}else get('m99feedback').textContent='Prueba con '+wanted[0]+' decenas y '+wanted[1]+' unidades.'};
+function task(parent,id,label,choices,right,hint){const row=document.createElement('div'),caption=document.createElement('label'),sel=document.createElement('select'),msg=document.createElement('output');caption.className='answer';caption.append(label+' ');sel.add(new Option('Elige',''));for(const n of choices)sel.add(new Option(String(n),String(n)));caption.append(sel);row.append(caption,msg);get(parent).append(row);msg.setAttribute('role','status');
+function correct(){sel.value=String(right);sel.disabled=true;msg.textContent='✓ '+right+' · '+words(right)}
+sel.onchange=()=>{if(sel.value===String(right)){correct();save(id)}else msg.textContent=hint};if(solved.has(id))correct()}
+function load(){key='mate99-20261209-'+name.textContent.trim();solved=new Set();try{solved=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}d.value='3';u.value='5';model();prompt();get('m99pairs').replaceChildren();get('m99train').replaceChildren();
+const choices=[17,32,45,63];for(const [n,label] of [[32,'Tres decenas y dos unidades'],[45,'Cuarenta y cinco'],[63,'Seis decenas y tres unidades'],[17,'Diecisiete']])task('m99pairs','p'+n,label,choices,n,'Mira la cifra de las decenas y luego la de las unidades.');
+task('m99train','t69','67 → 68 → ___ → 70',[66,69,71],69,'Cuenta un paso después de 68.');
+task('m99train','t99','96 → 97 → 98 → ___',[89,97,99],99,'Después de ocho unidades vienen nueve.');report()}
+new MutationObserver(load).observe(name,{childList:true,subtree:true,characterData:true});load()
+})();
+</script></details>
+
   <details class="card lesson" id="sociales-dic-09">
   <summary><strong>Estudios Sociales · Tradiciones de mi localidad</strong></summary>
   <p class="narrate">Una costumbre es algo que hacemos con frecuencia, como comer juntos. Una tradición es una costumbre que pasa de una generación a otra. En Portoviejo, un juego tradicional es el trompo: lo hacemos girar con una piola.</p>
@@ -662,7 +708,7 @@ function narrationVoice() {
 }
 
 function speakClass(text, button) {
-  const status = button.closest('#cn9') ? $('voz-cn9') : button.closest('#sociales-dic-09') ? $('voz-sociales-dic-09') : button.closest('#matematica-27') ? $('voiceStatusMat27') : button.closest('#clases-27') ? $('voiceStatus27') : button.closest('#clases-26') ? $('voiceStatus26') : $('voiceStatus');
+  const status = button.closest('#m99') ? $('voz-m99') : button.closest('#cn9') ? $('voz-cn9') : button.closest('#sociales-dic-09') ? $('voz-sociales-dic-09') : button.closest('#matematica-27') ? $('voiceStatusMat27') : button.closest('#clases-27') ? $('voiceStatus27') : button.closest('#clases-26') ? $('voiceStatus26') : $('voiceStatus');
   if (!synth) {
     status.textContent = 'Este navegador no admite la lectura en voz alta.';
     return;
