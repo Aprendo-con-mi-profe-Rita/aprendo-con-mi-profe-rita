@@ -193,7 +193,9 @@ body{font-size:20px;line-height:1.5} .hero{min-height:0;grid-template-columns:1.
 <output id="m99model" aria-live="polite"></output>
 <p>Primer desafío: forma <strong>64</strong>. Después, forma <strong>87</strong>. Pulsa el botón cada vez que tengas uno.</p><button class="btn primary" type="button" id="m99check">Comprobar mi número</button><output id="m99feedback" role="status"></output></section>
 <section><h3>Encuentra las cantidades iguales</h3><p>Lee cada tarjeta y elige el número que representa.</p><div id="m99pairs"></div></section>
-<section><h3>El tren de las decenas</h3><p>El tren cuenta de uno en uno. ¿Qué número va en el vagón vacío?</p><div id="m99train"></div></section><p class="pl-panel" id="m99score" role="status"></p></div>
+<section><h3>El tren de las decenas</h3><p>El tren cuenta de uno en uno. ¿Qué número va en el vagón vacío?</p><div id="m99train"></div></section><section><h3>Escribe el número con palabras</h3><p>Lee la cifra y escribe su nombre. Por ejemplo, 35 se escribe «treinta y cinco».</p><div id="m99letters"></div></section>
+<section><h3>De palabras a cifras</h3><p>Lee cada nombre y escribe el número. Por ejemplo, «cincuenta y dos» se escribe 52.</p><div id="m99digits"></div></section>
+<style>#m99 form{padding:.7em 0;border-bottom:1px solid #bdd8df}#m99 form label{display:inline-flex;align-items:center;gap:.5em;flex-wrap:wrap;font-weight:700}#m99 form input{font:inherit;min-height:44px;max-width:100%;width:12em;border:2px solid #577e8c;border-radius:8px;padding:0 .5em;box-sizing:border-box}#m99digits input{width:5em}#m99 form output{color:#235066}</style><p class="pl-panel" id="m99score" role="status"></p></div>
 <script>
 (()=>{
 const get=id=>document.getElementById(id),root=get('m99'),d=get('m99d'),u=get('m99u');
@@ -204,7 +206,55 @@ for(const input of [d,u])for(let i=0;i<=9;i++)input.add(new Option(String(i),Str
 function tiles(count,cls){return ('<span class="'+cls+'"></span>').repeat(count)}
 function model(){const a=Number(d.value),b=Number(u.value),n=10*a+b;get('m99blocks').innerHTML=tiles(a,'rod')+'<div class="ones">'+tiles(b,'unit')+'</div>';get('m99pd').innerHTML=tiles(a,'bead');get('m99pu').innerHTML=tiles(b,'bead blue');get('m99model').textContent=a+' D + '+b+' U → '+(10*a)+' + '+b+' = '+n+' · '+words(n)}
 const name=root.closest('#clases-2026-12-09').querySelector('[data-nombre-activo]');let solved=new Set(),key='';
-function report(){get('m99score').textContent=(solved.size===8?'🏆 ¡Felicitaciones, '+name.textContent+'! Completaste Matemáticas. Puedes tomar una captura. ':'')+'Matemáticas · 9 de diciembre de 2026 · '+solved.size+' de 8 retos.'}
+const practiceGroups = [
+  {container:'m99letters', prefix:'letras', numbers:[18,24,47], useWords:true},
+  {container:'m99digits', prefix:'cifras', numbers:[23,67,96], useWords:false}
+];
+const totalChallenges = 8 + practiceGroups.reduce((count, group) => count + group.numbers.length, 0);
+function buildWritingPractice(group) {
+  const parent = get(group.container);
+  parent.replaceChildren();
+  for (const number of group.numbers) {
+    const taskId = group.prefix + number;
+    const expected = group.useWords ? words(number) : String(number);
+    const prompt = group.useWords ? String(number) : words(number);
+    const form = document.createElement('form');
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    const check = document.createElement('button');
+    const message = document.createElement('output');
+    label.append(prompt + ' ', input);
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+    input.inputMode = group.useWords ? 'text' : 'numeric';
+    check.type = 'submit';
+    check.className = 'btn secondary';
+    check.textContent = 'Comprobar';
+    message.setAttribute('role','status');
+    form.append(label, check, message);
+    parent.append(form);
+    function markCorrect() {
+      input.value = expected;
+      input.disabled = check.disabled = true;
+      message.textContent = '✓ ' + number + ' se escribe ' + words(number) + '.';
+    }
+    if (solved.has(taskId)) markCorrect();
+    form.onsubmit = event => {
+      event.preventDefault();
+      const answer = input.value.trim().toLocaleLowerCase('es').replace(/\s+/g,' ');
+      if (answer === expected) {
+        markCorrect();
+        save(taskId);
+      } else {
+        message.textContent = !answer ? 'Escribe tu respuesta primero.' :
+          group.useWords ? (number === 47 ? 'Escribe la decena, luego «y» y al final la unidad.' : 'Este número se escribe en una sola palabra. Empieza por «' + expected.slice(0,3) + '».') :
+          'Piensa en ' + Math.floor(number/10) + ' decenas y ' + (number%10) + ' unidades. Escribe las dos cifras.';
+        input.focus();
+      }
+    };
+  }
+}
+function report(){get('m99score').textContent=(solved.size===totalChallenges?'🏆 ¡Felicitaciones, '+name.textContent+'! Completaste Matemáticas. Puedes tomar una captura. ':'')+'Matemáticas · 9 de diciembre de 2026 · '+solved.size+' de '+totalChallenges+' retos.'}
 function save(id){solved.add(id);try{localStorage.setItem(key,JSON.stringify([...solved]))}catch{}report()}
 function target(){return !solved.has('64')?'64':!solved.has('87')?'87':''}
 function prompt(){get('m99feedback').textContent=target()?'Tu reto es formar '+target()+'.':'✓ Construiste 64 y 87. Puedes seguir explorando.'}
@@ -216,7 +266,7 @@ sel.onchange=()=>{if(sel.value===String(right)){correct();save(id)}else msg.text
 function load(){key='mate99-20261209-'+name.textContent.trim();solved=new Set();try{solved=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}d.value='3';u.value='5';model();prompt();get('m99pairs').replaceChildren();get('m99train').replaceChildren();
 const choices=[17,32,45,63];for(const [n,label] of [[32,'Tres decenas y dos unidades'],[45,'Cuarenta y cinco'],[63,'Seis decenas y tres unidades'],[17,'Diecisiete']])task('m99pairs','p'+n,label,choices,n,'Mira la cifra de las decenas y luego la de las unidades.');
 task('m99train','t69','67 → 68 → ___ → 70',[66,69,71],69,'Cuenta un paso después de 68.');
-task('m99train','t99','96 → 97 → 98 → ___',[89,97,99],99,'Después de ocho unidades vienen nueve.');report()}
+task('m99train','t99','96 → 97 → 98 → ___',[89,97,99],99,'Después de ocho unidades vienen nueve.');practiceGroups.forEach(buildWritingPractice);report()}
 new MutationObserver(load).observe(name,{childList:true,subtree:true,characterData:true});load()
 })();
 </script></details>
